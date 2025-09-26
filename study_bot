@@ -1,0 +1,84 @@
+import telebot
+from telebot import types
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton, CallbackQuery, Message
+
+TOKEN = '7970954963:AAE0vOuuib0Pvs5fDwHlvH9Hihdeida8ewo'
+
+PHOTOS = {
+    'photo_history': r'c:\Users\Elena\Desktop\Больше понравилось\а 3 IMG_4054.jpg',
+    'photo_social': r'c:\Users\Elena\Downloads\images.jpg'}
+
+LESSONS = {
+    'history': {
+        'Древний мир': {
+            'learn': {
+                'Что такое древний мир?': {
+                    'Древний мир - это то-то и это...'
+                },
+                'Что реально?': {
+                    'Ага!'
+                } 
+            },
+            'test': {
+                'Как называется древний мир?': {
+                    'Никак': False,
+                    'Как-то но забыл': False,
+                    'Древний мир': True,
+                    'Его не существовало!': False
+                }
+            }
+        },
+        'Средние века': {
+            'name': 'Средние века'
+        },
+        'Эпоха Возрождения и Реформации': {
+            'name': 'Эпоха Возрождения и Реформации'
+        },
+        'Новое время (XVII–XVIII вв.)': {
+            'name': 'Эпоха Возрождения и Реформации'
+        },
+        'Новейшее время (XIX–начало XX века)': {
+            'name': ''
+        }
+    }
+}
+
+bot = telebot.TeleBot(TOKEN)
+
+commands = [types.BotCommand("/start", "Запустить бота")]
+bot.set_my_commands(commands)
+
+@bot.message_handler(commands=['start'])
+def start_bot(message):
+    markup = InlineKeyboardMarkup()
+    markup.row(
+        InlineKeyboardButton('⚔️ История', callback_data='lesson_history'),
+        InlineKeyboardButton('🌍 Обществознание', callback_data='lesson_social')
+    )
+    with open(r'c:\Users\Elena\Desktop\Понравилось\IMG_4400.jpg', 'rb') as photo:
+        bot.send_photo(chat_id=message.chat.id,
+                    photo=photo,
+                    caption=f'<b>👋 Привет, {message.from_user.first_name}!\n\nВыберите предмет для подготовки ниже 👇</b>', reply_markup=markup, parse_mode='HTML')
+
+@bot.callback_query_handler(func= lambda call: call.data.startswith('lesson'))
+def lesson_choose(call):
+    if call.data.split('_')[1] == 'history':
+        str_obj = 'историю'
+    elif call.data.split('_')[1] == 'social':
+        str_obj = 'обществознание'
+    with open(PHOTOS[f"photo_{call.data.split('_')[1]}"], 'rb') as photo:
+        bot.send_photo(chat_id=call.message.chat.id,
+                    photo=photo,
+                    caption=f'<b>Вы выбрали {str_obj}!\n\nТеперь выберите тему по которой хотели бы подготовиться/изучить 👇</b>', reply_markup=im_lesson_themes(call.data.split('_')[1]), parse_mode='HTML')
+        
+
+def im_lesson_themes(lesson):
+    markup = InlineKeyboardMarkup()
+    
+
+
+
+
+
+
+bot.infinity_polling()
